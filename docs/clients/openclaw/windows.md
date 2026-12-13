@@ -13,6 +13,9 @@ digitally signed"*, because Windows blocks unsigned npm scripts by default. If y
 
 The commands below are for CMD.
 
+If a command seems stuck on the spinner, the console may be paused. Clicking inside a CMD window starts
+text selection (*QuickEdit*), and Windows stops printing output until you press `Esc` or resize the window.
+
 ## Steps
 
 **1. Check the server and your token.** You need the base URL, token, model name and context length
@@ -52,6 +55,8 @@ Expected: one row, `llmhost/orcarouter/Qwen3.8-27B-Uncensored:q4_K_M`, with *Aut
 ```bat
 openclaw infer model run --model "llmhost/orcarouter/Qwen3.8-27B-Uncensored:q4_K_M" --prompt "Reply with exactly: ok" --json
 ```
+
+Expected: `"ok": true` and `"outputs": [{ "text": "ok", … }]`.
 
 **6. Make it the default and restart the gateway.**
 

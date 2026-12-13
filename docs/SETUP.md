@@ -29,13 +29,28 @@ Generate a random token (Git Bash, macOS or Linux):
 openssl rand -hex 32
 ```
 
-Keep it in your password manager. You'll paste it into your agents. Allowed: 32–128 characters of `A–Z a–z 0–9 _ -`.
+Save it in your password manager **before** you paste it into the GitHub secret. GitHub never shows a
+secret again, and your agents need the exact same value. Allowed: 32–128 characters of `A–Z a–z 0–9 _ -`.
 
 ## 3. Friendly hostname: Cloudflare Tunnel (optional)
 
 Requires `mydomain.com` to use Cloudflare DNS (free plan is fine). A plain CNAME to RunPod doesn't
 work, because the pod ID changes on every deploy and RunPod's proxy doesn't serve custom domains.
 The tunnel runs inside the pod and dials out to Cloudflare, so the hostname stays fixed and gets a valid TLS certificate.
+
+> **Symptom of the CNAME approach:** the browser shows `SSL_ERROR_NO_CYPHER_OVERLAP` (Firefox) or
+> `ERR_SSL_VERSION_OR_CIPHER_MISMATCH` (Chrome). RunPod has no certificate for your hostname. Nothing in
+> this project issues certificates; Cloudflare does that for you. Delete the CNAME.
+
+**Moving DNS to Cloudflare (free plan):**
+
+1. Cloudflare → **Add a domain** → `mydomain.com` → **Free** plan. Cloudflare imports your existing DNS records.
+2. Check the import. Mail (MX, SPF/TXT) and website records must all be there before you continue.
+3. At your registrar, replace the nameservers with the two Cloudflare shows. The domain stays registered
+   where it is; only DNS moves.
+4. Wait for Cloudflare to mark the domain **Active** (minutes to a few hours).
+
+Pointing only a subdomain at Cloudflare (partial / CNAME setup) requires a paid plan.
 
 1. Cloudflare dashboard → **Zero Trust → Networks → Tunnels → Create a tunnel** → **Cloudflared**.
 2. Name: `llm-models-host`. On the install screen, copy the long token after `--token` (starts with `eyJ`).
@@ -118,7 +133,8 @@ running from `main` can read them. The downside is a deployment entry in the env
 3. Open the URL from the run summary, or `https://llm-models-host.mydomain.com`. The dashboard shows **ready**.
    Paste your token into *Check your token*.
 4. Run `LLMHOST_TOKEN=… bash scripts/bench.sh https://llm-models-host.mydomain.com`.
-5. Point Claude Code at it (README → *Using it*) and try a small task.
+5. Point an agent at it and try a small task: Claude Code (README → *Using it*), or OpenClaw
+   ([docs/clients](clients/README.md)).
 6. `action: down`. Check that the pod is gone at [console.runpod.io/pods](https://console.runpod.io/pods).
 7. Test auto-shutdown once: `up` with `auto_shutdown_hours: 0.25`, then confirm the **Auto-shutdown** run
    terminates it within ~30 min.

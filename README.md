@@ -61,8 +61,13 @@ export ANTHROPIC_API_KEY=""
 claude --model "orcarouter/Qwen3.8-27B-Uncensored:q4_K_M"
 ```
 
-**OpenClaw, Codex, Continue, Cline, Open WebUI, OpenAI SDKs:** add a custom OpenAI-compatible provider
-with base URL `https://llm-models-host.mydomain.com/v1`, API key `<token>`, and the model name as shown on the dashboard.
+**OpenClaw:** use its Ollama provider with the base URL **without** `/v1`. Step-by-step guides are in
+[docs/clients/openclaw](docs/clients/openclaw/README.md).
+
+**Codex, Continue, Cline, Open WebUI, OpenAI SDKs:** add a custom OpenAI-compatible provider with base URL
+`https://llm-models-host.mydomain.com/v1`, API key `<token>`, and the model name as shown on the dashboard.
+
+All client guides, plus how to check your token with `curl` first: [docs/clients](docs/clients/README.md).
 
 **Ollama clients:** `Client(host="https://…", headers={"Authorization": "Bearer <token>"})`.
 The `ollama` CLI itself can't send a custom token, so use the APIs above with it.
@@ -97,7 +102,7 @@ image/              Dockerfile, entrypoint, nginx auth proxy, dashboard
 lib/common.sh       provider-agnostic orchestration
 providers/<name>/   provider.sh + sizes.json (runpod, aws stub)
 scripts/            llmhost.sh (CLI), test-image.sh (local smoke test), bench.sh
-docs/               SETUP.md (step-by-step), ARCHITECTURE.md (decisions)
+docs/               SETUP.md (step-by-step), ARCHITECTURE.md (decisions), clients/ (per client and OS)
 ```
 
 **Run locally without a GPU:** `docker build -t llmhost:dev image && bash scripts/test-image.sh llmhost:dev`.
